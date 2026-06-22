@@ -5,6 +5,9 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.unit.Density
 import org.maplibre.android.maps.ImageContent
 import org.maplibre.android.maps.ImageStretches
+import org.maplibre.android.style.layers.BackgroundLayer as MLNBackgroundLayer
+import org.maplibre.android.style.layers.Layer as MlnLayer
+import org.maplibre.android.style.layers.RasterLayer as MLNRasterLayer
 import org.maplibre.android.style.sources.CustomGeometrySource
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.android.style.sources.ImageSource
@@ -12,7 +15,9 @@ import org.maplibre.android.style.sources.RasterDemSource
 import org.maplibre.android.style.sources.RasterSource
 import org.maplibre.android.style.sources.Source
 import org.maplibre.android.style.sources.VectorSource
+import org.maplibre.compose.layers.BackgroundLayer
 import org.maplibre.compose.layers.Layer
+import org.maplibre.compose.layers.RasterLayer
 import org.maplibre.compose.layers.UnknownLayer
 import org.maplibre.compose.sources.ComputedSource
 import org.maplibre.compose.sources.UnknownSource
@@ -82,11 +87,11 @@ internal class AndroidStyle(
   }
 
   override fun getLayer(id: String): Layer? {
-    return impl.getLayer(id)?.let { UnknownLayer(it) }
+    return impl.getLayer(id)?.let(::wrapLayer)
   }
 
   override fun getLayers(): List<Layer> {
-    return impl.layers.map { UnknownLayer(it) }
+    return impl.layers.map(::wrapLayer)
   }
 
   override fun addLayer(layer: Layer) {
@@ -109,3 +114,10 @@ internal class AndroidStyle(
     impl.removeLayer(layer.impl)
   }
 }
+
+private fun wrapLayer(mln: MlnLayer): Layer =
+  when (mln) {
+    is MLNRasterLayer -> RasterLayer(mln)
+    is MLNBackgroundLayer -> BackgroundLayer(mln)
+    else -> UnknownLayer(mln)
+  }

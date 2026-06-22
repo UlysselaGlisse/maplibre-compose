@@ -9,9 +9,19 @@ import org.maplibre.compose.expressions.value.RasterResampling
 import org.maplibre.compose.sources.Source
 import org.maplibre.compose.util.toMLNExpression
 
-internal actual class RasterLayer actual constructor(id: String, actual val source: Source) :
-  Layer() {
-  override val impl = MLNRasterLayer(id, source.id)
+internal actual class RasterLayer : Layer {
+  override val impl: MLNRasterLayer
+  actual val source: Source?
+
+  actual constructor(id: String, source: Source) : super() {
+    impl = MLNRasterLayer(id, source.id)
+    this.source = source
+  }
+
+  internal constructor(impl: MLNRasterLayer) : super() {
+    this.impl = impl
+    this.source = null
+  }
 
   actual fun setRasterOpacity(opacity: CompiledExpression<FloatValue>) {
     impl.setProperties(PropertyFactory.rasterOpacity(opacity.toMLNExpression()))

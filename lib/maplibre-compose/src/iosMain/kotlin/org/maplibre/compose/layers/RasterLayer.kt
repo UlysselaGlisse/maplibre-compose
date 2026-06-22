@@ -8,10 +8,20 @@ import org.maplibre.compose.expressions.value.RasterResampling
 import org.maplibre.compose.sources.Source
 import org.maplibre.compose.util.toNSExpression
 
-internal actual class RasterLayer actual constructor(id: String, actual val source: Source) :
-  Layer() {
+internal actual class RasterLayer : Layer {
+  override val impl: MLNRasterStyleLayer
+  actual val source: Source?
 
-  override val impl = MLNRasterStyleLayer(id, source.impl)
+  actual constructor(id: String, source: Source) : super() {
+    impl = MLNRasterStyleLayer(id, source.impl)
+    this.source = source
+  }
+
+  // Base-style
+  internal constructor(impl: MLNRasterStyleLayer) : super() {
+    this.impl = impl
+    this.source = null
+  }
 
   actual fun setRasterOpacity(opacity: CompiledExpression<FloatValue>) {
     impl.rasterOpacity = opacity.toNSExpression()

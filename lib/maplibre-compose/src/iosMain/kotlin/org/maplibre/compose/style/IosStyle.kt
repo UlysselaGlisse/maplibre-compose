@@ -1,8 +1,10 @@
 package org.maplibre.compose.style
 
+import MapLibre.MLNBackgroundStyleLayer
 import MapLibre.MLNComputedShapeSource
 import MapLibre.MLNImageSource
 import MapLibre.MLNRasterDEMSource
+import MapLibre.MLNRasterStyleLayer
 import MapLibre.MLNRasterTileSource
 import MapLibre.MLNShapeSource
 import MapLibre.MLNSource
@@ -10,7 +12,9 @@ import MapLibre.MLNStyle
 import MapLibre.MLNStyleLayer
 import MapLibre.MLNVectorTileSource
 import androidx.compose.ui.graphics.ImageBitmap
+import org.maplibre.compose.layers.BackgroundLayer
 import org.maplibre.compose.layers.Layer
+import org.maplibre.compose.layers.RasterLayer
 import org.maplibre.compose.layers.UnknownLayer
 import org.maplibre.compose.sources.ComputedSource
 import org.maplibre.compose.sources.GeoJsonSource
@@ -67,11 +71,11 @@ internal class IosStyle(style: MLNStyle, private val getScale: () -> Float) : St
   }
 
   override fun getLayer(id: String): Layer? {
-    return impl.layerWithIdentifier(id)?.let { UnknownLayer(it) }
+    return impl.layerWithIdentifier(id)?.let { wrapLayer(it) }
   }
 
   override fun getLayers(): List<Layer> {
-    return impl.layers.map { UnknownLayer(it as MLNStyleLayer) }
+    return impl.layers.map { wrapLayer(it as MLNStyleLayer) }
   }
 
   override fun addLayer(layer: Layer) {
@@ -94,3 +98,10 @@ internal class IosStyle(style: MLNStyle, private val getScale: () -> Float) : St
     impl.removeLayer(layer.impl)
   }
 }
+
+private fun wrapLayer(mln: MLNStyleLayer): Layer =
+  when (mln) {
+    is MLNRasterStyleLayer -> RasterLayer(mln)
+    is MLNBackgroundStyleLayer -> BackgroundLayer(mln)
+    else -> UnknownLayer(mln)
+  }

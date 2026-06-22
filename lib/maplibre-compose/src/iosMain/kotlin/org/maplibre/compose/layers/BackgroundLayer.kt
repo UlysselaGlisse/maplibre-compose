@@ -8,8 +8,16 @@ import org.maplibre.compose.expressions.value.FloatValue
 import org.maplibre.compose.expressions.value.ImageValue
 import org.maplibre.compose.util.toNSExpression
 
-internal actual class BackgroundLayer actual constructor(id: String) : Layer() {
-  override val impl = MLNBackgroundStyleLayer(id)
+internal actual class BackgroundLayer : Layer {
+  override val impl: MLNBackgroundStyleLayer
+
+  actual constructor(id: String) : super() {
+    impl = MLNBackgroundStyleLayer(id)
+  }
+
+  internal constructor(impl: MLNBackgroundStyleLayer) : super() {
+    this.impl = impl
+  }
 
   actual fun setBackgroundColor(color: CompiledExpression<ColorValue>) {
     impl.backgroundColor = color.toNSExpression()

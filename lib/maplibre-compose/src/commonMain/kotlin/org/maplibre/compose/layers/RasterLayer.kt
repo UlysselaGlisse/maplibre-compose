@@ -86,7 +86,7 @@ public fun RasterLayer(
 }
 
 internal expect class RasterLayer(id: String, source: Source) : Layer {
-  val source: Source
+  val source: Source?
 
   fun setRasterOpacity(opacity: CompiledExpression<FloatValue>)
 
